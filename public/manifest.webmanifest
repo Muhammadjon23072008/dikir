@@ -1,0 +1,17 @@
+{
+  "name": "Dikir — quvnoq matematika",
+  "short_name": "Dikir",
+  "description": "1–4-sinf bolalari uchun o‘zbek tilidagi quvnoq matematika mashqlari",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e9f7f8",
+  "theme_color": "#19b5c4",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
