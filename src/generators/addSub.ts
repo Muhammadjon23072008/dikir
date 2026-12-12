@@ -26,6 +26,7 @@ export function explainAdd(a: number, b: number): string {
   }
   const [ta, tb, ua, ub] = [a - (a % 10), b - (b % 10), a % 10, b % 10];
   if (ua + ub === 0) return `${ta / 10} ta o‘nlik va ${tb / 10} ta o‘nlik — ${sum / 10} ta o‘nlik. Javob: ${sum}.`;
+  if (!ua || !ub) return `O‘nliklar: ${ta} + ${tb} = ${ta + tb}. Yana ${ua + ub} ta birlik bor. Hammasi: ${ta + tb} + ${ua + ub} = ${sum}.`;
   return `O‘nliklar: ${ta} + ${tb} = ${ta + tb}. Birliklar: ${ua} + ${ub} = ${ua + ub}. Hammasi: ${ta + tb} + ${ua + ub} = ${sum}.`;
 }
 
@@ -123,16 +124,23 @@ export const subThroughTen: Skill = {
 export const addTens: Skill = {
   id: "add-tens", name: "O‘nliklarni qo‘shish", quick: true,
   generate: (rng) => {
-    const a = int(rng, 1, 8);
-    return addTask(rng, a * 10, int(rng, 1, 9 - a) * 10);
+    const a = int(rng, 2, 6);
+    const b = int(rng, 2, 8 - a);
+    if (rng() < 0.4) return addTask(rng, a * 10, int(rng, 2, 10 - a) * 10);
+    const c = int(rng, 1, 10 - a - b);
+    const total = (a + b + c) * 10;
+    return numberTask(rng, ASK, total, {
+      visual: expression(`${a * 10} + ${b * 10} + ${c * 10}`),
+      explain: `O‘nliklarni sanaymiz: ${a} + ${b} + ${c} = ${a + b + c} ta o‘nlik. Javob: ${total}.`,
+    });
   },
 };
 
 export const subTens: Skill = {
   id: "sub-tens", name: "O‘nliklarni ayirish", quick: true,
   generate: (rng) => {
-    const a = int(rng, 3, 9);
-    return subTask(rng, a * 10, int(rng, 1, a - 1) * 10);
+    const a = int(rng, 5, 10);
+    return subTask(rng, a * 10, int(rng, 2, a - 1) * 10);
   },
 };
 
@@ -142,8 +150,8 @@ export const addTwoDigit = (id: string, name: string, carry: boolean): Skill => 
   generate: (rng) => {
     const ua = carry ? int(rng, 2, 9) : int(rng, 1, 7);
     const ub = carry ? int(rng, 11 - ua, 9) : int(rng, 1, 8 - ua);
-    const ta = int(rng, 1, 6);
-    const tb = int(rng, 1, (carry ? 8 : 9) - ta);
+    const ta = int(rng, 2, 6);
+    const tb = int(rng, 2, (carry ? 8 : 9) - ta);
     return addTask(rng, ta * 10 + ua, tb * 10 + ub);
   },
 });
@@ -154,8 +162,8 @@ export const subTwoDigit = (id: string, name: string, borrow: boolean): Skill =>
   generate: (rng) => {
     const ua = borrow ? int(rng, 0, 7) : int(rng, 3, 9);
     const ub = borrow ? int(rng, ua + 1, 9) : int(rng, 1, ua - 1);
-    const ta = int(rng, 3, 9);
-    const tb = int(rng, 1, ta - (borrow ? 2 : 1));
+    const ta = int(rng, 5, 9);
+    const tb = int(rng, 2, ta - (borrow ? 2 : 1));
     return subTask(rng, ta * 10 + ua, tb * 10 + ub);
   },
 });
@@ -165,7 +173,7 @@ export const missingAddend = (id: string, name: string, max: number): Skill => (
   id, name, quick: true,
   generate: (rng) => {
     const total = int(rng, Math.round(max * 0.4), max);
-    const known = int(rng, Math.round(max * 0.1), total - 1);
+    const known = int(rng, Math.round(max * 0.1), total - Math.ceil(max * 0.1));
     const answer = total - known;
     return numberTask(rng, "Qaysi son yashiringan?", answer, {
       visual: expression(pick(rng, [`? + ${known} = ${total}`, `${known} + ? = ${total}`])),
@@ -174,3 +182,67 @@ export const missingAddend = (id: string, name: string, max: number): Skill => (
     });
   },
 });
+
+/** "? − 27 = 45" or "83 − ? = 36" */
+export const missingInSubtraction = (id: string, name: string, max: number): Skill => ({
+  id, name, quick: true,
+  generate: (rng) => {
+    const total = int(rng, Math.round(max * 0.5), max);
+    const taken = int(rng, Math.round(max * 0.15), total - Math.round(max * 0.1));
+    const left = total - taken;
+    if (rng() < 0.5) {
+      return numberTask(rng, "Qaysi son yashiringan?", total, {
+        visual: expression(`? − ${taken} = ${left}`),
+        explain: `Olingan qismini qaytarib qo‘shamiz: ${left} + ${taken} = ${total}.`,
+        traps: [Math.abs(left - taken)],
+      });
+    }
+    return numberTask(rng, "Qaysi son yashiringan?", taken, {
+      visual: expression(`${total} − ? = ${left}`),
+      explain: `Qancha olinganini topamiz: ${total} − ${left} = ${taken}.`,
+      traps: [total + left],
+    });
+  },
+});
+
+/** 27 + 35 + 18, the sum stays within `max`. */
+export const addThree = (id: string, name: string, max: number): Skill => ({
+  id, name,
+  generate: (rng) => {
+    const low = Math.round(max * 0.11);
+    const a = int(rng, low, Math.round(max * 0.45));
+    const b = int(rng, low, Math.round(max * 0.4));
+    const c = int(rng, Math.min(low, max - a - b), max - a - b);
+    const total = a + b + c;
+    return numberTask(rng, ASK, total, {
+      visual: expression(`${a} + ${b} + ${c}`),
+      explain: `Avval ikkitasini qo‘shamiz: ${a} + ${b} = ${a + b}. Keyin uchinchisini: ${a + b} + ${c} = ${total}.`,
+      traps: [a + b],
+    });
+  },
+});
+
+export const subFromHundred: Skill = {
+  id: "sub-from-100", name: "100 dan ayirish", quick: true,
+  generate: (rng) => subTask(rng, 100, int(rng, 1, 8) * 10 + int(rng, 1, 9)),
+};
+
+/** 54 − 18 + 27: every step stays between 1 and 100. */
+export const chain: Skill = {
+  id: "chain-100", name: "Ikki amalli misollar",
+  generate: (rng) => {
+    const minusFirst = rng() < 0.6;
+    const a = minusFirst ? int(rng, 45, 95) : int(rng, 15, 50);
+    const b = minusFirst ? int(rng, 12, a - 20) : int(rng, 12, 95 - a);
+    const middle = minusFirst ? a - b : a + b;
+    const plusSecond = minusFirst ? rng() < 0.7 : false;
+    const c = plusSecond ? int(rng, 5, 100 - middle) : int(rng, 5, middle - 5);
+    const total = plusSecond ? middle + c : middle - c;
+    const [first, second] = [minusFirst ? "−" : "+", plusSecond ? "+" : "−"];
+    return numberTask(rng, ASK, total, {
+      visual: expression(`${a} ${first} ${b} ${second} ${c}`),
+      explain: `Chapdan o‘ngga hisoblaymiz: ${a} ${first} ${b} = ${middle}. Keyin: ${middle} ${second} ${c} = ${total}.`,
+      traps: [plusSecond ? middle - c : middle + c].filter((n) => n <= 100),
+    });
+  },
+};

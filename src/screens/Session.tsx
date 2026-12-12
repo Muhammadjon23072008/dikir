@@ -114,6 +114,13 @@ export function Session({ profile, mode, lessonId, go }: { profile: Profile; mod
     return () => clearInterval(timer);
   }, [deadline, finish, timed]);
 
+  // On small phones the explanation may start below the fold: bring its button into view.
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!answered) window.scrollTo(0, 0);
+    else if (!isRight && !timed) feedback.current?.scrollIntoView({ block: "end" });
+  }, [answered, isRight, timed]);
+
   const optionClass = (i: number) => {
     if (!answered) return "";
     if (i === task.correctIndex) return "is-right";
@@ -148,7 +155,7 @@ export function Session({ profile, mode, lessonId, go }: { profile: Profile; mod
         ))}
       </div>
 
-      <div className="session__feedback" aria-live="polite">
+      <div className="session__feedback" aria-live="polite" ref={feedback}>
         {timed && <p className="session__score"><Icon name="bolt" size={22} /> {score.correct}</p>}
         {!timed && answered && isRight && (
           <div className="feedback feedback--right">

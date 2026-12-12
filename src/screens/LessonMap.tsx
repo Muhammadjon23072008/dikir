@@ -39,7 +39,8 @@ export function LessonMap({ state, profile, go }: { state: AppState; profile: Pr
           const mastered = masteredCount(state, lesson);
           const crowned = !!state.crowns[lesson.id];
           const started = mastered > 0 || lesson.skills.some((skill) => state.skills[skill.id]);
-          const status = crowned ? "Takrorlash" : started ? "Davom etish" : "Boshlash";
+          const complete = mastered === lesson.skills.length;
+          const status = complete ? "Takrorlash" : started ? "Davom etish" : "Boshlash";
           const isCurrent = lesson === current && !crowned;
           return (
             <li key={lesson.id} style={{ height: ROW }}>
@@ -54,7 +55,7 @@ export function LessonMap({ state, profile, go }: { state: AppState; profile: Pr
                   <b>{lesson.title}</b>
                   <small>{i + 1}-dars | {lesson.skills.length} ko‘nikma</small>
                   <span className="stop__foot">
-                    <span className={`tag ${crowned ? "tag--done" : started || isCurrent ? "tag--go" : ""}`}>{status}</span>
+                    <span className={`tag ${complete ? "tag--done" : started || isCurrent ? "tag--go" : ""}`}>{status}</span>
                     <span className="dots" aria-label={`${mastered} ta ko‘nikma o‘rganildi`}>
                       {lesson.skills.map((skill, n) => <i key={skill.id} className={n < mastered ? "on" : ""} />)}
                     </span>

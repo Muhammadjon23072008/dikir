@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ParentGate } from "./ParentGate";
+import { BackupSection } from "../components/BackupSection";
 import { Button, ProgressBar, Sheet, TopBar } from "../components/ui";
 import { addDays, dayKey } from "../core/dates";
 import type { Navigate } from "../core/navigation";
@@ -88,6 +89,8 @@ export function Parent({ state, profile, go }: { state: AppState; profile: Profi
           ))}
         </ul>
       </section>
+
+      <BackupSection />
 
       <section className="block stack">
         <Button tone="plain" onClick={() => { update((s) => ({ ...s, pin: null })); setOpen(false); }}>PIN kodni almashtirish</Button>

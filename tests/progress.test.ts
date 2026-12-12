@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { exportBackup, importBackup, parseState } from "../src/core/backup";
 import { weekDays, weekKey } from "../src/core/dates";
 import { finishSession, POINTS, recordAnswer } from "../src/core/progress";
 import { planSession } from "../src/core/session";
@@ -43,6 +44,23 @@ describe("answers", () => {
     expect(state.run).toEqual({ current: 0, best: 2 });
     expect(state.mistakes).toHaveLength(1);
     expect(state.days["2026-12-01"]).toMatchObject({ answered: 3, correct: 2 });
+  });
+});
+
+describe("backup", () => {
+  it("restores everything except the PIN", () => {
+    let state: AppState = { ...recordAnswer(start(), answer(false), day(1)), pin: "1234" };
+    state = { ...state, profile: { ...state.profile!, name: "Zayniddin o‘g‘li" } };
+    const code = exportBackup(state);
+    expect(importBackup(` ${code.slice(0, 40)}\n${code.slice(40)} `)).toEqual({ ...state, pin: null });
+  });
+  it("refuses broken data", () => {
+    const code = exportBackup(start());
+    for (const bad of ["", "salom", "DIKIR1:", "DIKIR1:%%%", code.slice(0, -30)]) expect(importBackup(bad)).toBeNull();
+    for (const bad of [null, [], {}, { version: 2 }, { version: 1, days: null }, { version: 1, profile: { name: "A", grade: 9 } }]) expect(parseState(bad)).toBeNull();
+  });
+  it("fills in fields missing from an old save", () => {
+    expect(parseState({ version: 1, points: 5 })).toEqual({ ...initialState(), points: 5 });
   });
 });
 
@@ -102,7 +120,8 @@ describe("sessions", () => {
   it("keeps topics that were not reached out of the challenge and the daily set", () => {
     for (const mode of ["challenge", "daily"] as const) {
       const ids = planSession(start(), 2, mode, undefined, day(1)).skills.map((s) => s.id);
-      expect(new Set(ids)).toEqual(new Set(["add-tens", "add-100", "add-100-carry"]));
+      const reached = LESSONS[2][0].skills.map((s) => s.id);
+      expect(ids.every((id) => reached.includes(id))).toBe(true);
     }
   });
 

@@ -61,6 +61,12 @@ export const pickExtreme = (id: string, name: string, min: number, max: number):
   id, name, quick: true,
   generate: (rng) => {
     const numbers = new Set<number>();
+    if (max === 99) {
+      // 47, 74, 49, 94 ...: the same few digits, so every place has to be read.
+      const digits = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+      const pairs = digits.flatMap((a) => digits.filter((b) => b !== a).map((b) => a * 10 + b));
+      shuffle(rng, pairs).slice(0, 4).forEach((n) => numbers.add(n));
+    }
     while (numbers.size < 4) numbers.add(int(rng, min, max));
     const biggest = rng() < 0.5;
     const sorted = [...numbers].sort((a, b) => (biggest ? b - a : a - b));
@@ -76,12 +82,16 @@ export const pickExtreme = (id: string, name: string, min: number, max: number):
 export const tensAndUnits: Skill = {
   id: "place-100", name: "O‘nliklar va birliklar", quick: true,
   generate: (rng) => {
-    const tens = int(rng, 1, 9);
-    const units = pick(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((u) => u !== tens));
+    // More than nine units ("4 ta o‘nlik va 13 ta birlik") have to be regrouped.
+    const many = rng() < 0.5;
+    const tens = int(rng, 1, many ? 8 : 9);
+    const units = many ? int(rng, 11, 19) : pick(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((u) => u !== tens));
     const answer = tens * 10 + units;
-    return numberTask(rng, `${tens} ta o‘nlik va ${units} ta birlik — qaysi son?`, answer, {
+    const parts = [`${tens} ta o‘nlik`, `${units} ta birlik`];
+    const [first, second] = rng() < 0.5 ? parts : [parts[1], parts[0]];
+    return numberTask(rng, `${first} va ${second} — qaysi son?`, answer, {
       explain: `${tens} ta o‘nlik — ${tens * 10}. Unga ${units} ni qo‘shamiz: ${tens * 10} + ${units} = ${answer}.`,
-      traps: [units * 10 + tens, tens + units],
+      traps: many ? [tens * 10 + (units % 10)] : [units * 10 + tens, tens + units],
     });
   },
 };
@@ -136,3 +146,58 @@ export const numberSequence = (id: string, name: string, steps: number[], maxSta
     });
   },
 });
+
+/** 35 + 17 ? 60, or an expression on both sides. */
+export const compareExpressions = (id: string, name: string, max: number): Skill => ({
+  id, name,
+  generate: (rng) => {
+    const low = Math.ceil(max * 0.1);
+    /** A sum or a difference with the given value. */
+    const write = (value: number): string => {
+      const canSubtract = value + low <= max;
+      if (!canSubtract || (value >= 2 * low && rng() < 0.5)) {
+        const a = int(rng, low, value - low);
+        return `${a} + ${value - a}`;
+      }
+      const b = int(rng, low, max - value);
+      return `${value + b} − ${b}`;
+    };
+    const left = int(rng, 2 * low, max - low);
+    const right = left + pick(rng, max > 20 ? [0, 0, 1, -1, 2, -2, 10, -10] : [0, 0, 1, -1, 2, -2]);
+    const [leftText, rightText] = [write(left), rng() < 0.4 ? write(right) : String(right)];
+    const sign = left < right ? "<" : left > right ? ">" : "=";
+    const solved = [`${leftText} = ${left}`, ...(rightText === String(right) ? [] : [`${rightText} = ${right}`])];
+    return {
+      prompt: "Qaysi belgi to‘g‘ri keladi?",
+      visual: expression(`${leftText} ? ${rightText}`),
+      options: [{ label: sign }, ...["<", "=", ">"].filter((s) => s !== sign).map((label) => ({ label }))],
+      fixedOrder: ["<", "=", ">"],
+      explain: `Avval hisoblaymiz: ${solved.join(", ")}. Demak, ${left} ${sign} ${right}.`,
+    };
+  },
+});
+
+/** Rows where the step itself changes: +2, +3, +4 ... or doubling. */
+export const growingSequence: Skill = {
+  id: "seq-grow", name: "Murakkab qonuniyatlar",
+  generate: (rng) => {
+    if (rng() < 0.35) {
+      const start = int(rng, 2, 6);
+      const values = [1, 2, 4, 8, 16].map((k) => start * k);
+      return numberTask(rng, "Keyingi son qaysi?", values[4], {
+        visual: { kind: "numbers", values: [...values.slice(0, 4), null] },
+        explain: `Har bir son oldingisidan 2 baravar katta: ${values[3]} + ${values[3]} = ${values[4]}.`,
+        traps: [values[3] + values[2]],
+      });
+    }
+    const start = int(rng, 1, 20);
+    const firstStep = int(rng, 1, 5);
+    const steps = [0, 1, 2, 3].map((i) => firstStep + i);
+    const values = steps.reduce((row, step) => [...row, row[row.length - 1] + step], [start]);
+    return numberTask(rng, "Keyingi son qaysi?", values[4], {
+      visual: { kind: "numbers", values: [...values.slice(0, 4), null] },
+      explain: `Qo‘shiladigan son har safar 1 ga ortadi: ${steps.map((s) => `+${s}`).join(", ")}. Demak, ${values[3]} + ${steps[3]} = ${values[4]}.`,
+      traps: [values[3] + steps[2]],
+    });
+  },
+};

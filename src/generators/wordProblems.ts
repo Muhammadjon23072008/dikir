@@ -174,3 +174,61 @@ export const priceStories: Skill = story("word-price", "Narx, miqdor, qiymat", [
     };
   },
 ]);
+
+/** Two steps within 100. */
+export const twoStepStories100: Skill = story("word-two-100", "Ikki amalli masalalar", [
+  (rng) => {
+    const a = int(rng, 20, 55);
+    const b = int(rng, 11, 95 - a);
+    const c = int(rng, 8, a + b - 10);
+    const [who, other] = twoNames(rng);
+    const thing = pick(rng, THINGS);
+    return {
+      text: `${who}da ${a} ta ${thing} bor edi. Unga yana ${b} ta berishdi. Keyin u ${other}ga ${c} ta ${thing} berdi. ${who}da nechta ${thing} qoldi?`,
+      answer: a + b - c, traps: [a + b, ...(a > c ? [a - c] : [])],
+      explain: `1) ${a} + ${b} = ${a + b}. 2) ${a + b} − ${c} = ${a + b - c}.`,
+    };
+  },
+  (rng) => {
+    const a = int(rng, 12, 40);
+    const more = int(rng, 4, 100 - 2 * a);
+    const [who, other] = twoNames(rng);
+    return {
+      text: `${who} ${a} ta gul ekdi, ${other} esa undan ${more} ta ko‘p ekdi. Ikkalasi birga nechta gul ekdi?`,
+      answer: 2 * a + more, traps: [a + more],
+      explain: `1) ${a} + ${more} = ${a + more}. 2) ${a} + ${a + more} = ${2 * a + more}.`,
+    };
+  },
+  (rng) => {
+    const red = int(rng, 11, 35);
+    const green = int(rng, 11, 35);
+    const yellow = int(rng, 5, 100 - red - green);
+    const total = red + green + yellow;
+    return {
+      text: `Savatda ${total} ta olma bor. ${red} tasi qizil, ${green} tasi yashil, qolgani sariq. Nechta sariq olma bor?`,
+      answer: yellow, traps: [total - red, red + green],
+      explain: `1) ${red} + ${green} = ${red + green}. 2) ${total} − ${red + green} = ${yellow}.`,
+    };
+  },
+]);
+
+/** Two or three steps with bigger numbers. */
+export const threeStepStories: Skill = story("word-three", "Ko‘p amalli masalalar", [
+  (rng) => {
+    const [n, a, m, b] = [int(rng, 3, 8), int(rng, 12, 45), int(rng, 2, 7), int(rng, 12, 45)];
+    const thing = pick(rng, THINGS);
+    return {
+      text: `Do‘konga ${n} ta qutida ${a} tadan va yana ${m} ta qutida ${b} tadan ${thing} keltirildi. Hammasi bo‘lib nechta ${thing} keltirildi?`,
+      answer: n * a + m * b, traps: [(n + m) * a, n * a + b],
+      explain: `1) ${a} × ${n} = ${n * a}. 2) ${b} × ${m} = ${m * b}. 3) ${n * a} + ${m * b} = ${n * a + m * b}.`,
+    };
+  },
+  (rng) => {
+    const [speedA, speedB, hours] = [int(rng, 5, 8) * 10, int(rng, 7, 11) * 10 + 5, int(rng, 2, 5)];
+    return {
+      text: `Ikki mashina bir joydan qarama-qarshi tomonga yo‘lga chiqdi. Birining tezligi soatiga ${speedA} km, ikkinchisiniki ${speedB} km. ${hours} soatdan keyin ular orasidagi masofa necha kilometr bo‘ladi?`,
+      answer: (speedA + speedB) * hours, unit: "km", traps: [speedA + speedB, speedA * hours + speedB],
+      explain: `1) ${speedA} + ${speedB} = ${speedA + speedB}. 2) ${speedA + speedB} × ${hours} = ${(speedA + speedB) * hours} km.`,
+    };
+  },
+]);

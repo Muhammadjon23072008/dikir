@@ -36,7 +36,9 @@ export function numberTask(rng: Rng, prompt: string, answer: number, config: Num
   const { visual, explain, traps = [], min = 0, unit } = config;
   const label = (n: number): Option => ({ label: unit ? `${fmt(n)} ${unit}` : fmt(n) });
   const wrong = new Set<number>();
-  for (const value of [...traps, ...shuffle(rng, nearMisses(answer))]) {
+  // One neighbour with the same last digit, so looking at the units alone is not enough.
+  const sameEnding = answer > 12 && answer % 10 ? [answer + (rng() < 0.5 ? 10 : -10)] : [];
+  for (const value of [...traps, ...sameEnding, ...shuffle(rng, nearMisses(answer))]) {
     if (wrong.size < 3 && value !== answer && value >= min && Number.isInteger(value)) wrong.add(value);
   }
   for (let value = answer + 3; wrong.size < 3; value++) wrong.add(value);

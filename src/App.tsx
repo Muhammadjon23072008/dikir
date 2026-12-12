@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Icon, type IconName } from "./components/Icon";
 import type { Navigate, Screen, Tab } from "./core/navigation";
 import { useAppState } from "./core/store";
@@ -26,6 +26,14 @@ export function App() {
   const go: Navigate = useCallback((next) => {
     setPlace((place) => ({ screen: next, visit: place.visit + 1 }));
     window.scrollTo(0, 0);
+  }, []);
+
+  // iOS keeps the app in memory overnight: redraw on return, so the streak and the day are today's.
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === "visible" && redraw((n) => n + 1);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   const { profile } = state;

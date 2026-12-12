@@ -122,6 +122,36 @@ export const perimeter = (id: string, name: string, max: number): Skill => ({
   },
 });
 
+export const trianglePerimeter: Skill = {
+  id: "perimeter-tri", name: "Uchburchak perimetri",
+  generate: (rng) => {
+    const a = int(rng, 8, 30);
+    const b = int(rng, 8, 30);
+    // A triangle exists only when the third side is shorter than the other two together.
+    const c = int(rng, Math.max(6, Math.abs(a - b) + 1), Math.min(35, a + b - 1));
+    const answer = a + b + c;
+    return numberTask(rng, `Uchburchakning tomonlari ${a} cm, ${b} cm va ${c} cm. Uning perimetri qancha?`, answer, {
+      unit: "cm",
+      explain: `Hamma tomonlarni qo‘shamiz: ${a} + ${b} + ${c} = ${answer} cm.`,
+      traps: [a + b],
+    });
+  },
+};
+
+/** The area and one side are known. */
+export const sideFromArea: Skill = {
+  id: "area-side", name: "Yuza bo‘yicha tomonni topish",
+  generate: (rng) => {
+    const [length, width] = [int(rng, 3, 9), int(rng, 3, 9)];
+    const total = length * width;
+    return numberTask(rng, `To‘g‘ri to‘rtburchakning yuzasi ${total} cm², bir tomoni ${length} cm. Ikkinchi tomoni necha santimetr?`, width, {
+      unit: "cm", min: 1,
+      explain: `Yuzani ma’lum tomonga bo‘lamiz: ${total} : ${length} = ${width} cm.`,
+      traps: [total - length],
+    });
+  },
+};
+
 export const area: Skill = {
   id: "area", name: "To‘g‘ri to‘rtburchak yuzasi",
   generate: (rng) => {

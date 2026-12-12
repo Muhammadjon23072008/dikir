@@ -6,6 +6,7 @@ import { StatPills } from "../components/StatPills";
 import { TotalsCard } from "../components/Totals";
 import { Button, IconButton } from "../components/ui";
 import { WeeklyGoal } from "../components/WeeklyGoals";
+import { APP_NAME } from "../core/app";
 import { dayKey, daysLeftInWeek } from "../core/dates";
 import type { Navigate, Screen } from "../core/navigation";
 import { currentLesson } from "../core/session";
@@ -32,6 +33,7 @@ export function Home({ state, profile, go }: { state: AppState; profile: Profile
   return (
     <main className="home">
       <header className="sky">
+        <p className="sky__title">{APP_NAME}</p>
         <div className="sky__row">
           <button type="button" className="avatar" aria-label="Profil" onClick={() => go({ name: "profile" })}>
             <Mascot fur={profile.fur} accessory={profile.accessory} size={62} />

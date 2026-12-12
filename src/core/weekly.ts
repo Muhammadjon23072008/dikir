@@ -18,7 +18,7 @@ export const WEEKLY_GOALS: WeeklyGoal[] = [
   { id: "days", title: "4 kun mashq qiling", target: 4, mode: "forYou", progress: (d) => d.filter((x) => x.sessions > 0).length },
   { id: "skills", title: "2 ta yangi ko‘nikma o‘rganing", target: 2, mode: "lesson", progress: (d) => sum(d, (x) => x.skillsMastered) },
   { id: "daily", title: "3 marta Kunlik topshiriqni bajaring", target: 3, mode: "daily", progress: (d) => d.filter((x) => x.dailyDone).length },
-  { id: "challenge", title: "Challenge’da 12 ochko to‘plang", target: 12, mode: "challenge", progress: (d) => Math.max(0, ...d.map((x) => x.bestChallenge)) },
+  { id: "challenge", title: "Challenge’da 10 ta to‘g‘ri javob bering", target: 10, mode: "challenge", progress: (d) => Math.max(0, ...d.map((x) => x.bestChallenge)) },
 ];
 
 export interface WeeklyProgress extends WeeklyGoal {

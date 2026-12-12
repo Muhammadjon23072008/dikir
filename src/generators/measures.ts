@@ -42,8 +42,25 @@ export const convertUnits = (id: string, name: string, pairs: UnitPair[]): Skill
       visual: expression(`${fmt(total)} ${small} = ? ${big}`),
       unit: big,
       min: 1,
-      explain: `${rule} ${fmt(total)} ${small} ichida ${n} ta ${big} bor.`,
+      explain: `${rule} Demak, ${fmt(total)} ${small} = ${n} ${big}.`,
       traps: [n * 10],
+    });
+  },
+});
+
+/** "3 dm 4 cm = ? cm" */
+export const mixedUnits = (id: string, name: string, pairs: UnitPair[]): Skill => ({
+  id, name,
+  generate: (rng) => {
+    const { big, small, factor, max } = pick(rng, pairs);
+    const n = int(rng, 1, max);
+    const rest = int(rng, 1, factor - 1);
+    const total = n * factor + rest;
+    return numberTask(rng, "Nechaga teng?", total, {
+      visual: expression(`${n} ${big} ${rest} ${small} = ? ${small}`),
+      unit: small,
+      explain: `${n} ${big} = ${fmt(n * factor)} ${small}. Yana ${rest} ${small} qo‘shamiz: ${fmt(total)} ${small}.`,
+      traps: [n + rest, ...(factor > 10 ? [n * (factor / 10) + rest] : [])],
     });
   },
 });

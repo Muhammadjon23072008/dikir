@@ -1,16 +1,16 @@
-# Dikir — quvnoq matematika
+# Zayniddinjon uchun matematika
 
 A maths trainer for primary school children (grades 1–4) in Uzbek. It is a PWA: it installs from Safari to the iPhone Home Screen, works offline, and needs no account or server.
 
-Dikir is a jerboa, a small hopping animal of the Uzbek deserts. The name comes from *dikir-dikir*, "hop-hop".
+Made as a present for my nephew Zayniddin. The guide in the app is Dikir, a jerboa: a small hopping animal of the Uzbek deserts. His name comes from *dikir-dikir*, "hop-hop".
 
 ## Features
 
-- **Lesson map** for each grade: 34 topics, 83 skills, in learning order.
+- **Lesson map** for each grade: 34 topics, 102 skills, in learning order.
 - **Endless tasks**: every task is generated, with believable wrong answers and a step-by-step explanation after a mistake.
 - **Four practice modes**: *Siz uchun* (adaptive mix), *Challenge* (60 seconds), *Kunlik* (one set per day), *Xatolar ustida ishlash* (weak spots).
 - **Rewards**: points, crowns for finished topics, a day streak that burns out after a missed day, weekly goals.
-- **Parent screen** behind a PIN: what was solved, how long it took, where the mistakes are.
+- **Parent screen** behind a PIN: what was solved, how long it took, where the mistakes are, and a backup code for moving progress to another phone.
 
 ## Stack
 
@@ -60,6 +60,6 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and p
 
 ## Limits
 
-- Progress lives in `localStorage` of one device. Deleting the app deletes it.
+- Progress lives in `localStorage` of one device. Deleting the app deletes it, so copy the backup code from the parent screen first.
 - On iOS, Safari and the Home Screen app keep separate storage, so start using it from the Home Screen icon.
 - There are no push notifications. The bell shows messages inside the app.
